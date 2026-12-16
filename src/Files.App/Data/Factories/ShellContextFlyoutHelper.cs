@@ -104,7 +104,7 @@ namespace Files.App.Helpers
 
 				// Only the file list supplies its own replacements for these shell verbs.
 				if (hasFileActions)
-					knownItems.UnionWith(["runas", "runasuser", "setdesktopwallpaper"]);
+					knownItems.UnionWith((string[])["runas", "runasuser", "setdesktopwallpaper"]);
 
 				bool filterMenuItemsImpl(string? menuItem) => !string.IsNullOrEmpty(menuItem)
 					&& (knownItems.Contains(menuItem) || (!showOpenMenu && menuItem.Equals("open", StringComparison.OrdinalIgnoreCase)));
