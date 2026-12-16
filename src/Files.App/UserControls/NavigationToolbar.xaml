@@ -624,6 +624,7 @@
 							To="0" />
 					</VisualState.StateTriggers>
 					<VisualState.Setters>
+						<Setter Target="MedianOperationProgressRing.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
 						<Setter Target="MedianOperationProgressRing.Background" Value="{ThemeResource SystemFillColorSuccessBrush}" />
 						<Setter Target="StatusInfoBadge.Style" Value="{StaticResource SuccessIconInfoBadgeStyle}" />
 					</VisualState.Setters>
@@ -662,6 +663,7 @@
 							To="3" />
 					</VisualState.StateTriggers>
 					<VisualState.Setters>
+						<Setter Target="MedianOperationProgressRing.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
 						<Setter Target="MedianOperationProgressRing.Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
 						<Setter Target="StatusCenterIcon.Visibility" Value="Collapsed" />
 						<Setter Target="StatusInfoBadge.Style" Value="{StaticResource CriticalIconInfoBadgeStyle}" />
