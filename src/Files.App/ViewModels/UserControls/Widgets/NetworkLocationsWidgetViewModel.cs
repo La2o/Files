@@ -43,6 +43,7 @@ namespace Files.App.ViewModels.UserControls.Widgets
 		private ICommand EjectDeviceCommand { get; } = null!;
 		private ICommand MapNetworkDriveCommand { get; } = null!;
 		private ICommand DisconnectNetworkDriveCommand { get; } = null!;
+		private ICommand RemoveNetworkLocationCommand { get; }
 		private bool isDisposed;
 
 		// Constructor
@@ -60,6 +61,7 @@ namespace Files.App.ViewModels.UserControls.Widgets
 			EjectDeviceCommand = new RelayCommand<WidgetDriveCardItem>(ExecuteEjectDeviceCommand);
 			OpenPropertiesCommand = new RelayCommand<WidgetDriveCardItem>(ExecuteOpenPropertiesCommand);
 			DisconnectNetworkDriveCommand = new RelayCommand<WidgetDriveCardItem>(ExecuteDisconnectNetworkDriveCommand);
+			RemoveNetworkLocationCommand = new AsyncRelayCommand<WidgetDriveCardItem>(RemoveNetworkLocationAsync);
 			MapNetworkDriveCommand = new AsyncRelayCommand(ExecuteMapNetworkDriveCommand);
 		}
 
@@ -171,6 +173,14 @@ namespace Files.App.ViewModels.UserControls.Widgets
 				},
 				new()
 				{
+					Text = Strings.Remove.GetLocalizedResource(),
+					ThemedIconModel = new() { ThemedIconStyle = "App.ThemedIcons.Delete" },
+					Command = RemoveNetworkLocationCommand,
+					CommandParameter = item,
+					ShowItem = GetNetworkShortcutPath(item as WidgetDriveCardItem) is not null
+				},
+				new()
+				{
 					Text = Strings.Eject.GetLocalizedResource(),
 					Command = EjectDeviceCommand,
 					CommandParameter = item,
@@ -246,6 +256,30 @@ namespace Files.App.ViewModels.UserControls.Widgets
 			};
 
 			flyout!.Closed += flyoutClosed;
+		}
+
+		private string? GetNetworkShortcutPath(WidgetDriveCardItem? item)
+		{
+			// Path is the remote target. DeviceID holds the local shell item's parsing name.
+			if (item?.Item.DeviceID is not { Length: > 0 } path || !NetworkService.Shortcuts.Contains(item.Item))
+				return null;
+
+			var shortcuts = Environment.GetFolderPath(Environment.SpecialFolder.NetworkShortcuts);
+			return !string.IsNullOrEmpty(shortcuts) &&
+				string.Equals(SystemIO.Path.GetDirectoryName(path), shortcuts, StringComparison.OrdinalIgnoreCase) &&
+				SystemIO.Path.GetFileName(path) is not ("" or "." or "..")
+					? path : null;
+		}
+
+		private async Task RemoveNetworkLocationAsync(WidgetDriveCardItem? item)
+		{
+			if (GetNetworkShortcutPath(item) is not { } path || ContentPageContext.ShellPage is not { } page)
+				return;
+
+			var type = SystemIO.Path.GetExtension(path).Equals(".lnk", StringComparison.OrdinalIgnoreCase)
+				? FilesystemItemType.File : FilesystemItemType.Directory;
+			await page.FilesystemHelpers.DeleteItemAsync(StorageHelpers.FromPathAndType(path, type),
+				DeleteConfirmationPolicies.Always, permanently: false, registerHistory: true);
 		}
 
 		private void ExecuteDisconnectNetworkDriveCommand(WidgetDriveCardItem? item)
