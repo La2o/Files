@@ -223,6 +223,15 @@ namespace Files.App.Views.Layouts
 
 		private Microsoft.UI.Dispatching.DispatcherQueueTimer? scrollPositionTimer;
 
+		internal void CloseDescendantColumns(int folderIndex)
+		{
+			if (folderIndex + 1 >= ColumnHost.ActiveBlades.Count)
+				return;
+
+			RetrieveBladeColumnViewBase(ColumnHost.ActiveBlades[folderIndex])?.ClearOpenedFolderSelectionIndicator();
+			DismissOtherBladesInPlace(folderIndex);
+		}
+
 		public void DismissOtherBladesInPlace(int index)
 		{
 			// The remaining columns stay where they are while a double click can follow, so its second click lands on the same item
