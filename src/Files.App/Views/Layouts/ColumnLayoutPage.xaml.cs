@@ -637,7 +637,10 @@ namespace Files.App.Views.Layouts
 						break;
 					case StorageItemTypes.Folder:
 						if (!UserSettingsService.FoldersSettingsService.OpenFoldersInColumnsViewWithSingleClick.ShouldOpenWithSingleClick(e.PointerDeviceType))
+						{
 							ItemInvoked?.Invoke(new ColumnParam { Source = this, NavPathParam = item is IShortcutItem { TargetPath.Length: > 0 } shortcut ? shortcut.TargetPath : item.ItemPath, ListView = FileList }, EventArgs.Empty);
+							FocusOpenedFolder(item);
+						}
 						break;
 					default:
 						if (UserSettingsService.FoldersSettingsService.DoubleClickToGoUp)
@@ -747,6 +750,23 @@ namespace Files.App.Views.Layouts
 				if (e.PointerDeviceType == PointerDeviceType.Touch)
 					ItemManipulationModel.ClearSelection();
 			}
+
+			if (item is not null && isItemFolder && !IsRenamingItem &&
+				UserSettingsService.FoldersSettingsService.OpenFoldersInColumnsViewWithSingleClick.ShouldOpenWithSingleClick(e.PointerDeviceType))
+				FocusOpenedFolder(item);
+		}
+
+		private void FocusOpenedFolder(ListedItem item)
+		{
+			if (item != openedFolderItem || ParentShellPageInstance is not ColumnShellPage { ColumnParams: { } column })
+				return;
+
+			// Let the pointer event finish before moving focus out of the source list.
+			DispatcherQueue.TryEnqueue(() =>
+			{
+				if (item == openedFolderItem && ParentShellPageInstance?.IsCurrentInstance == true)
+					columnsOwner?.FocusFolderColumn(column.Column + 1);
+			});
 		}
 
 		private void CheckDoubleClick(ListedItem item)
