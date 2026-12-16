@@ -7,9 +7,12 @@ namespace Files.App.Actions
 	internal sealed partial class RedoAction : ObservableObject, IAction
 	{
 		private readonly IContentPageContext context;
+		private readonly StorageHistoryWrapper history = Ioc.Default.GetRequiredService<StorageHistoryWrapper>();
 
 		public string Label
-			=> Strings.Redo.GetLocalizedResource();
+			=> StorageHistoryHelpers.GetOperationLabel(history.RedoOperation) is { } operation
+				? Strings.RedoOperation.GetLocalizedFormatResource(operation)
+				: Strings.Redo.GetLocalizedResource();
 
 		public string Description
 			=> Strings.RedoDescription.GetLocalizedResource();
@@ -29,6 +32,7 @@ namespace Files.App.Actions
 			context = Ioc.Default.GetRequiredService<IContentPageContext>();
 
 			context.PropertyChanged += Context_PropertyChanged;
+			history.HistoryChanged += (_, _) => OnPropertyChanged(nameof(Label));
 		}
 
 		public Task ExecuteAsync(object? parameter = null)

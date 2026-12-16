@@ -7,9 +7,12 @@ namespace Files.App.Actions
 	internal sealed partial class UndoAction : ObservableObject, IAction
 	{
 		private readonly IContentPageContext context;
+		private readonly StorageHistoryWrapper history = Ioc.Default.GetRequiredService<StorageHistoryWrapper>();
 
 		public string Label
-			=> Strings.Undo.GetLocalizedResource();
+			=> StorageHistoryHelpers.GetOperationLabel(history.UndoOperation) is { } operation
+				? Strings.UndoOperation.GetLocalizedFormatResource(operation)
+				: Strings.Undo.GetLocalizedResource();
 
 		public string Description
 			=> Strings.UndoDescription.GetLocalizedResource();
@@ -29,6 +32,7 @@ namespace Files.App.Actions
 			context = Ioc.Default.GetRequiredService<IContentPageContext>();
 
 			context.PropertyChanged += Context_PropertyChanged;
+			history.HistoryChanged += (_, _) => OnPropertyChanged(nameof(Label));
 		}
 
 		public Task ExecuteAsync(object? parameter = null)

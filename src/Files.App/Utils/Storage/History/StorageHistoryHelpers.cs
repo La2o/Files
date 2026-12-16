@@ -12,6 +12,18 @@ namespace Files.App.Utils.Storage
 		public StorageHistoryHelpers(IStorageHistoryOperations storageHistoryOperations)
 			=> operations = storageHistoryOperations;
 
+		internal static string? GetOperationLabel(FileOperationType? operation) => operation switch
+		{
+			FileOperationType.CreateNew => Strings.Create.GetLocalizedResource(),
+			FileOperationType.CreateLink => Strings.CreateShortcut.GetLocalizedResource(),
+			FileOperationType.Rename => Strings.Rename.GetLocalizedResource(),
+			FileOperationType.Copy => Strings.Copy.GetLocalizedResource(),
+			FileOperationType.Move => Strings.MoveItemsDialogPrimaryButtonText.GetLocalizedResource(),
+			FileOperationType.Recycle or FileOperationType.Delete => Strings.Delete.GetLocalizedResource(),
+			FileOperationType.Restore => Strings.Restore.GetLocalizedResource(),
+			_ => null,
+		};
+
 		public async Task<ReturnResult> TryUndo()
 		{
 			var operations = this.operations ?? throw new ObjectDisposedException(nameof(StorageHistoryHelpers));
