@@ -575,6 +575,18 @@
   <data name="SubDirectoryAccessDenied" xml:space="preserve">
     <value>Can't access any items to display</value>
   </data>
+  <data name="CopyToFolder" xml:space="preserve">
+    <value>Copy to folder</value>
+  </data>
+  <data name="CopyToFolderDescription" xml:space="preserve">
+    <value>Choose a folder to copy the selected items to</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>Move to folder</value>
+  </data>
+  <data name="MoveToFolderDescription" xml:space="preserve">
+    <value>Choose a folder to move the selected items to</value>
+  </data>
   <data name="MoveToFolderCaptionText" xml:space="preserve">
     <value>Move to {0}</value>
   </data>
