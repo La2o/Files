@@ -9,6 +9,12 @@ namespace Files.App.Utils.Storage
 
 		private List<IStorageHistory> histories = [];
 
+		public event EventHandler? HistoryChanged;
+
+		internal FileOperationType? UndoOperation => histories.ElementAtOrDefault(index)?.OperationType;
+
+		internal FileOperationType? RedoOperation => histories.ElementAtOrDefault(index + 1)?.OperationType;
+
 		public bool CanRedo() => index + 1 < histories.Count;
 		public bool CanUndo() => index >= 0 && histories.Count > 0;
 
@@ -21,6 +27,7 @@ namespace Files.App.Utils.Storage
 				++index;
 				histories.Insert(index, history);
 				histories.RemoveRange(index + 1, histories.Count - index - 1);
+				HistoryChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
@@ -34,14 +41,27 @@ namespace Files.App.Utils.Storage
 					--index;
 				}
 				histories.Remove(history);
+				HistoryChanged?.Invoke(this, EventArgs.Empty);
 			}
 		}
 
 		public void ModifyCurrentHistory(IStorageHistory newHistory)
-			=> histories[index].Modify(newHistory);
+		{
+			histories[index].Modify(newHistory);
+			HistoryChanged?.Invoke(this, EventArgs.Empty);
+		}
 
-		public void DecreaseIndex() => --index;
-		public void IncreaseIndex() => ++index;
+		public void DecreaseIndex()
+		{
+			--index;
+			HistoryChanged?.Invoke(this, EventArgs.Empty);
+		}
+
+		public void IncreaseIndex()
+		{
+			++index;
+			HistoryChanged?.Invoke(this, EventArgs.Empty);
+		}
 
 		public void Dispose()
 		{
