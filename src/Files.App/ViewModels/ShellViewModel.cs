@@ -24,6 +24,7 @@ using static Files.App.Helpers.Win32PInvoke;
 using ByteSize = ByteSizeLib.ByteSize;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 using FileAttributes = System.IO.FileAttributes;
+using SyncTransferStatus = Windows.Win32.UI.Shell.PropertiesSystem.SYNC_TRANSFER_STATUS;
 
 namespace Files.App.ViewModels
 {
@@ -2894,26 +2895,43 @@ namespace Files.App.ViewModels
 				FolderBackgroundImageHorizontalAlignment = HorizontalAlignment.Center;
 		}
 
+		private static bool HasPendingTransfer(IDictionary<string, object> properties)
+		{
+			if (!properties.TryGetValue("System.SyncTransferStatus", out var value) || value is not uint flags)
+				return false;
+
+			const SyncTransferStatus pending = SyncTransferStatus.STS_NEEDSUPLOAD | SyncTransferStatus.STS_NEEDSDOWNLOAD | SyncTransferStatus.STS_TRANSFERRING;
+			const SyncTransferStatus blocked = SyncTransferStatus.STS_PAUSED | SyncTransferStatus.STS_HASERROR | SyncTransferStatus.STS_EXCLUDED;
+			var status = (SyncTransferStatus)flags;
+			return (status & pending) != 0 && (status & blocked) == 0;
+		}
+
 		public async Task<CloudDriveSyncStatus> CheckCloudDriveSyncStatusAsync(IStorageItem? item)
 		{
 			int? syncStatus = null;
 			if (item is BaseStorageFile file && file.Properties is not null)
 			{
-				var extraProperties = await FilesystemTasks.Wrap(() => file.Properties.RetrievePropertiesAsync((string[])["System.FilePlaceholderStatus"]).AsTask());
+				var extraProperties = await FilesystemTasks.Wrap(() => file.Properties.RetrievePropertiesAsync((string[])["System.FilePlaceholderStatus", "System.SyncTransferStatus"]).AsTask());
 				if (extraProperties)
 				{
 					var properties = extraProperties.Result
 						?? throw new InvalidOperationException("A successful file-property lookup did not return properties.");
+					if (HasPendingTransfer(properties))
+						return CloudDriveSyncStatus.FileSync;
+
 					syncStatus = (int?)(uint?)properties["System.FilePlaceholderStatus"];
 				}
 			}
 			else if (item is BaseStorageFolder folder && folder.Properties is not null)
 			{
-				var extraProperties = await FilesystemTasks.Wrap(() => folder.Properties.RetrievePropertiesAsync((string[])["System.FilePlaceholderStatus", "System.FileOfflineAvailabilityStatus"]).AsTask());
+				var extraProperties = await FilesystemTasks.Wrap(() => folder.Properties.RetrievePropertiesAsync((string[])["System.FilePlaceholderStatus", "System.FileOfflineAvailabilityStatus", "System.SyncTransferStatus"]).AsTask());
 				if (extraProperties)
 				{
 					var properties = extraProperties.Result
 						?? throw new InvalidOperationException("A successful folder-property lookup did not return properties.");
+					if (HasPendingTransfer(properties))
+						return CloudDriveSyncStatus.FileSync;
+
 					syncStatus = (int?)(uint?)properties["System.FileOfflineAvailabilityStatus"];
 
 					// If no FileOfflineAvailabilityStatus, check FilePlaceholderStatus
