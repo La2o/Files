@@ -115,7 +115,7 @@ namespace Files.App.Data.Models
 			get => driveFileSystem;
 			set
 			{
-				DriveFileSystemVisibility = true;
+				DriveFileSystemVisibility = !string.IsNullOrWhiteSpace(value);
 				SetProperty(ref driveFileSystem, value);
 			}
 		}
