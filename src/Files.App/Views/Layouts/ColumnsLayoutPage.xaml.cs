@@ -413,6 +413,17 @@ namespace Files.App.Views.Layouts
 				fileList.Focus(FocusState.Programmatic);
 		}
 
+		internal void FocusFolderColumn(int index)
+		{
+			if (index >= ColumnHost.ActiveBlades.Count)
+				return;
+
+			// Unlike the Right key, a pointer open should not select the first child.
+			var column = RetrieveBladeColumnViewBase(ColumnHost.ActiveBlades[index]);
+			if (column?.FileList.Focus(FocusState.Programmatic) == true)
+				FocusIndex = index;
+		}
+
 		[WinRT.DynamicWindowsRuntimeCast(typeof(Frame))]
 		[WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
 		public void MoveFocusToNextBlade(int currentBladeIndex)
