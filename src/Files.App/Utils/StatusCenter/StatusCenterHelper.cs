@@ -350,7 +350,8 @@ namespace Files.App.Utils.StatusCenter
 			IEnumerable<string> destination,
 			ReturnResult returnStatus,
 			long itemsCount = 0,
-			long totalSize = 0)
+			long totalSize = 0,
+			bool canProvideProgress = true)
 		{
 			// Currently not supported accurate progress report for emptying the recycle bin
 
@@ -379,7 +380,7 @@ namespace Files.App.Utils.StatusCenter
 					FileOperationType.Extract,
 					source,
 					destination,
-					true,
+					canProvideProgress,
 					itemsCount,
 					totalSize,
 					new CancellationTokenSource());
