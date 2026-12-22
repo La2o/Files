@@ -690,6 +690,10 @@ namespace Files.App.Views.Layouts
 			var isItemFile = item?.PrimaryItemAttribute is StorageItemTypes.File;
 			var isItemFolder = item?.PrimaryItemAttribute is StorageItemTypes.Folder;
 
+			if (isItemFolder && item == openedFolderItem && !IsRenamingItem &&
+				ParentShellPageInstance is ColumnShellPage { ColumnParams: { } column })
+				columnsOwner?.CloseDescendantColumns(column.Column + 1);
+
 			// Check if the setting to open items with a single click is turned on
 			if (UserSettingsService.FoldersSettingsService.OpenFilesWithSingleClick.ShouldOpenWithSingleClick(e.PointerDeviceType) && isItemFile)
 			{
