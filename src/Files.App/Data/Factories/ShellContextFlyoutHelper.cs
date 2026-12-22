@@ -75,7 +75,7 @@ namespace Files.App.Helpers
 			};
 		}
 
-		public static async Task<ShellContextMenuResult> GetShellContextmenuAsync(bool showOpenMenu, bool shiftPressed, string? workingDirectory, List<ListedItem>? selectedItems, CancellationToken cancellationToken)
+		public static async Task<ShellContextMenuResult> GetShellContextmenuAsync(bool showOpenMenu, bool shiftPressed, string? workingDirectory, List<ListedItem>? selectedItems, CancellationToken cancellationToken, bool hasFileActions = true)
 		{
 			if (cancellationToken.IsCancellationRequested)
 				return ShellContextMenuResult.Empty;
@@ -89,9 +89,9 @@ namespace Files.App.Helpers
 				var knownItems = new HashSet<string>()
 				{
 					"opennew", "opencontaining", "opennewprocess",
-					"runas", "runasuser", "pintohome", "PinToStartScreen",
+					"pintohome", "PinToStartScreen",
 					"cut", "copy", "paste", "delete", "properties", "link", "New",
-					"Windows.ModernShare", "setdesktopwallpaper",
+					"Windows.ModernShare",
 					"eject", "rename", "explore", "openinfiles", "extract",
 					"copyaspath", "undelete", "empty", "format", "rotate90", "rotate270",
 					Win32Helper.ExtractStringFromDLL("shell32.dll", 34593), // Add to collection
@@ -101,6 +101,10 @@ namespace Files.App.Helpers
 					Win32Helper.ExtractStringFromDLL("shell32.dll", 5387), // Unpin from taskbar
 					"{9F156763-7844-4DC4-B2B1-901F640F5155}", // Open in Terminal
 				};
+
+				// Only the file list supplies its own replacements for these shell verbs.
+				if (hasFileActions)
+					knownItems.UnionWith((string[])["runas", "runasuser", "setdesktopwallpaper"]);
 
 				bool filterMenuItemsImpl(string? menuItem) => !string.IsNullOrEmpty(menuItem)
 					&& (knownItems.Contains(menuItem) || (!showOpenMenu && menuItem.Equals("open", StringComparison.OrdinalIgnoreCase)));
@@ -327,12 +331,13 @@ namespace Files.App.Helpers
 				var (overflowSubMenu, overflowSeparator) = flyout.AddShowMoreOptions();
 				var shellMenu = options is not null && !options.IsLocationItem
 					? ShellContextMenuResult.Empty
-					: await flyout.WaitForShellMenuAsync(ContentPageContextFlyoutFactory.GetItemContextShellCommandsAsync(
-						workingDir: null,
-						[new ListedItem(null) { ItemPath = path }],
-						shiftPressed: shiftPressed,
+					: await flyout.WaitForShellMenuAsync(GetShellContextmenuAsync(
 						showOpenMenu: false,
-						token), anchor, position, token);
+						shiftPressed: shiftPressed,
+						workingDirectory: null,
+						selectedItems: [new ListedItem(null) { ItemPath = path }],
+						cancellationToken: token,
+						hasFileActions: false), anchor, position, token);
 				if (!flyout.AttachShellMenu(shellMenu, token))
 					return;
 
