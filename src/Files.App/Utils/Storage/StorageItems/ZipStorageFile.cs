@@ -150,7 +150,7 @@ namespace Files.App.Utils.Storage
 						var ms = new MemoryStream();
 						await zipFile.ExtractFileAsync(entry.Index, ms);
 						ms.Position = 0;
-						return new NonSeekableRandomAccessStreamForRead(ms, entry.Size)
+						return new NonSeekableRandomAccessStreamForRead(ms, (ulong)ms.Length)
 						{
 							DisposeCallback = () => zipFile.Dispose()
 						};
@@ -237,7 +237,7 @@ namespace Files.App.Utils.Storage
 				var ms = new MemoryStream();
 				await zipFile.ExtractFileAsync(entry.Index, ms);
 				ms.Position = 0;
-				var nsStream = new NonSeekableRandomAccessStreamForRead(ms, entry.Size)
+				var nsStream = new NonSeekableRandomAccessStreamForRead(ms, (ulong)ms.Length)
 				{
 					DisposeCallback = () => zipFile.Dispose()
 				};
@@ -313,7 +313,7 @@ namespace Files.App.Utils.Storage
 				var ms = new MemoryStream();
 				await zipFile.ExtractFileAsync(entry.Index, ms);
 				ms.Position = 0;
-				return new NonSeekableRandomAccessStreamForRead(ms, entry.Size)
+				return new NonSeekableRandomAccessStreamForRead(ms, (ulong)ms.Length)
 				{
 					DisposeCallback = () => zipFile.Dispose()
 				};
@@ -391,7 +391,7 @@ namespace Files.App.Utils.Storage
 					var ms = new MemoryStream();
 					await zipFile.ExtractFileAsync(entry.Index, ms);
 					ms.Position = 0;
-					using var inStream = new NonSeekableRandomAccessStreamForRead(ms, entry.Size);
+					using var inStream = new NonSeekableRandomAccessStreamForRead(ms, (ulong)ms.Length);
 					return await cwsf.CreateFileAsync(inStream.AsStreamForRead(), desiredNewName, option.Convert());
 				}
 				else

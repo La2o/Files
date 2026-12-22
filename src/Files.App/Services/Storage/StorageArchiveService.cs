@@ -138,7 +138,8 @@ namespace Files.App.Services
 			var statusCard = StatusCenterHelper.AddCard_Decompress(
 				archiveFilePath.CreateEnumerable(),
 				destinationFolderPath.CreateEnumerable(),
-				ReturnResult.InProgress);
+				ReturnResult.InProgress,
+				canProvideProgress: zipFile.ArchiveFileData.Any(entry => !entry.IsDirectory && entry.Size > 0));
 
 			// Check if the decompress operation canceled
 			if (statusCard.CancellationToken.IsCancellationRequested)
