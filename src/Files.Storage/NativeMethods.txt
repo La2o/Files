@@ -388,6 +388,7 @@ ApplicationActivationManager
 CommandLineToArgvW
 SHFILEINFOW
 SHGFI_FLAGS
+SYNC_TRANSFER_STATUS
 SHGetImageList
 Windows.Win32.UI.Controls.IImageList
 ExtractIconW
